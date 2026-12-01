@@ -44,7 +44,7 @@ test('ranks by games completed, then score, then earliest date', async () => {
       [[1, 'dee'], [2, 'cai'], [3, 'ana'], [4, 'ben']],
     );
     assert.deepStrictEqual(Object.keys(body.leaderboard[0]).sort(), [
-      'bestStreak', 'date', 'gamesCompleted', 'playerId', 'rank', 'score', 'username',
+      'bestStreak', 'date', 'gamesCompleted', 'id', 'playerId', 'rank', 'score', 'username',
     ]);
   });
 });

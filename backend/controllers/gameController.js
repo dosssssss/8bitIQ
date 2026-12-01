@@ -64,6 +64,7 @@ async function endGame(req, res) {
     success: true,
     gameOver: true,
     sessionId: session.id,
+    resultId: finalResult.id, // the saved row, so the app can find it in the Top 10
     score: finalResult.score,
     gamesCompleted: finalResult.gamesCompleted,
     bestStreak: finalResult.bestStreak,

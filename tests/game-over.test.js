@@ -36,10 +36,12 @@ test('ending a finished game returns the final result and saves it once', async 
     const res = await post(base, '/api/game/end', { sessionId });
     assert.strictEqual(res.status, 200);
     const body = await res.json();
+    assert.strictEqual(typeof body.resultId, 'number');
     assert.deepStrictEqual(body, {
       success: true,
       gameOver: true,
       sessionId,
+      resultId: body.resultId,
       score: 200,
       gamesCompleted: 2,
       bestStreak: 2,
@@ -116,4 +118,17 @@ test('end needs a valid session', async () => {
     assert.strictEqual((await post(base, '/api/game/end', {})).status, 400);
     assert.strictEqual((await post(base, '/api/game/end', { sessionId: 'nope' })).status, 404);
   });
+});
+
+test('a finished run is removed from memory a while after it is saved', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const session = sessionService.createSession({ playerId: 'p-forget' });
+  session.endsAt = Date.now() - 1;
+
+  const saved = await sessionService.finishSession(session);
+  assert.ok(sessionService.getSession(session.id), 'still there right after saving');
+
+  t.mock.timers.tick(5 * 60 * 1000);
+  assert.strictEqual(sessionService.getSession(session.id), null);
+  assert.ok((await savedFor('p-forget')).some((r) => r.id === saved.id), 'the result itself is kept');
 });
