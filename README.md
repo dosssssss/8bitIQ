@@ -41,7 +41,7 @@ The app lives in `mobile/` and talks to the game server above.
 
 The app finds the server automatically on your laptop (port 3000). To point it
 at a deployed server instead, set `EXPO_PUBLIC_API_URL`, for example
-`EXPO_PUBLIC_API_URL=https://8bitiq.onrender.com npx expo start`.
+`EXPO_PUBLIC_API_URL=https://eightbitiq.onrender.com npx expo start`.
 
 ## Database (Supabase)
 1. Create a free project on supabase.com.
@@ -62,7 +62,7 @@ fine for trying things out but is wiped on every restart.
 
 The free plan sleeps after 15 minutes without traffic, so the first request
 after a break takes up to a minute. Open the health URL before a demo.
-If your service URL is not `https://8bitiq.onrender.com`, change
+If your service URL is not `https://eightbitiq.onrender.com`, change
 `EXPO_PUBLIC_API_URL` in `mobile/eas.json`.
 
 ## Installable build (Android APK)
@@ -78,7 +78,7 @@ If your service URL is not `https://8bitiq.onrender.com`, change
    the class.
 
 The `preview` profile points the app at the deployed server. iPhones can't
-install an APK; use Expo Go on iPhone (`EXPO_PUBLIC_API_URL=https://8bitiq.onrender.com npx expo start`)
+install an APK; use Expo Go on iPhone (`EXPO_PUBLIC_API_URL=https://eightbitiq.onrender.com npx expo start`)
 or an Apple developer account for an iOS build.
 
 ## Folder structure
