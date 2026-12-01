@@ -14,6 +14,7 @@ async function getLeaderboard(req, res) {
   const top = await resultService.getTopResults({ limit, playerId });
   const leaderboard = top.map((r, index) => ({
     rank: index + 1,
+    id: r.id,
     playerId: r.playerId,
     username: r.username,
     score: r.score,

@@ -15,6 +15,11 @@ const RULES = {
 // only finished runs get saved to the database.
 const sessions = new Map();
 
+// How long a finished run stays in memory after it is saved, so a late
+// POST /api/game/end can still return its final result. After that it is
+// removed so the server's memory does not grow with every game played.
+const KEEP_FINISHED_MS = 5 * 60 * 1000;
+
 // Seconds left in a run. The server's clock is the source of truth,
 // the countdown on the page is only for display.
 function getTimeRemaining(session, now = Date.now()) {
@@ -108,6 +113,8 @@ function finishSession(session, now = Date.now()) {
       })
       .then((saved) => {
         session.finalResult = saved;
+        const timer = setTimeout(() => sessions.delete(session.id), KEEP_FINISHED_MS);
+        if (timer.unref) timer.unref(); // don't keep the process (or the tests) alive
         return saved;
       });
     // If saving fails, forget it so the next call (or the 5-second check)

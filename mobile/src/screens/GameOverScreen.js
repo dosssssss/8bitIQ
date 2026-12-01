@@ -45,17 +45,21 @@ function Stat({ label, value }) {
 }
 
 // Checks whether the run just saved shows up in the global Top 10 (and the
-// player's own Top 10 when logged in). The server does not return the saved
-// row's id, so a run is matched by its score and games completed.
+// player's own Top 10 when logged in), using the saved result's id that
+// POST /api/game/end returns.
 function useTop10Placement(result, player) {
   const [message, setMessage] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
+    // Match on the saved result's id. Older servers don't send it, so fall
+    // back to comparing the numbers.
     const sameRun = (row) =>
-      row.score === result.score &&
-      row.gamesCompleted === result.gamesCompleted &&
-      (player ? row.playerId === player.id : !row.playerId);
+      result.resultId != null && row.id != null
+        ? row.id === result.resultId
+        : row.score === result.score &&
+          row.gamesCompleted === result.gamesCompleted &&
+          (player ? row.playerId === player.id : !row.playerId);
 
     async function check() {
       try {
