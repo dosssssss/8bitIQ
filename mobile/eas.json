@@ -14,13 +14,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://8bitiq.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://eightbitiq.onrender.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://8bitiq.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://eightbitiq.onrender.com"
       }
     }
   }

@@ -3,7 +3,7 @@
 About 8 minutes. One person drives the phone (screen mirrored), one person talks.
 
 ## Before the demo
-- [ ] Server is deployed and awake: open `https://8bitiq.onrender.com/api/health` 2 minutes before (the free plan sleeps).
+- [ ] Server is deployed and awake: open `https://eightbitiq.onrender.com/api/health` 2 minutes before (the free plan sleeps).
 - [ ] The APK from the `preview` build is installed on the demo phone, or Expo Go is ready with `EXPO_PUBLIC_API_URL` set.
 - [ ] A demo account exists (for example `demo_player`) with 2 or 3 finished runs, so Profile and Leaderboard aren't empty.
 - [ ] Phone mirroring works (scrcpy for Android, or a camera on the phone).
