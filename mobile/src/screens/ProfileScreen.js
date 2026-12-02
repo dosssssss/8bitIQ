@@ -5,9 +5,8 @@ import { BottomNav, Panel, PixelButton, Screen, ScreenHeader, StatBox } from '..
 import { colors, font } from '../theme';
 
 // Profile ("Accounts" frame in Figma): the player card, their best numbers
-// and their own Top 10 runs, plus LOG OUT.
-// Without a logged-in player it shows LOG IN and SIGN UP buttons that open
-// the login and register screens (card 8B-1).
+// and their own Top 10 runs, plus SETTINGS and LOG OUT.
+// Guests (no logged-in player) see a prompt that opens the login screen.
 export default function ProfileScreen({ player, onLogout, onNavigate }) {
   const footer = <BottomNav current="profile" onNavigate={onNavigate} />;
   if (!player) {
@@ -15,11 +14,12 @@ export default function ProfileScreen({ player, onLogout, onNavigate }) {
       <Screen scroll footer={footer}>
         <ScreenHeader title="MY ACCOUNT" subtitle="Log in to see your Top 10" />
         <Panel>
-          <Text style={styles.empty}>Log in or sign up to keep your own Top 10.</Text>
+          <Text style={styles.empty}>You are playing as a guest. Log in or sign up to keep your own Top 10.</Text>
         </Panel>
         <View style={{ alignItems: 'center', marginTop: 12 }}>
           <PixelButton label="LOG IN" onPress={() => onNavigate('login')} />
           <PixelButton label="SIGN UP" variant="secondary" onPress={() => onNavigate('register')} />
+          <PixelButton label="SETTINGS" variant="secondary" onPress={() => onNavigate('settings')} />
         </View>
       </Screen>
     );
@@ -29,7 +29,10 @@ export default function ProfileScreen({ player, onLogout, onNavigate }) {
       <ScreenHeader title="MY ACCOUNT" subtitle="Manage your BitIQ profile" />
       <PlayerTop10 player={player} />
       <View style={{ height: 16 }} />
-      <PixelButton label="↶ LOG OUT" variant="secondary" onPress={onLogout} />
+      <View style={{ alignItems: 'center' }}>
+        <PixelButton label="SETTINGS" variant="secondary" onPress={() => onNavigate('settings')} />
+        <PixelButton label="↶ LOG OUT" variant="secondary" onPress={onLogout} />
+      </View>
     </Screen>
   );
 }
