@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, font, text } from './theme';
 import { useSoundEffects } from './audio/SoundEffectsProvider';
 
@@ -39,6 +39,23 @@ export function ScreenHeader({ title, subtitle }) {
     <View style={styles.header}>
       <Text style={text.title}>{title}</Text>
       {subtitle ? <Text style={[text.subtitle, { marginTop: 4 }]}>{subtitle.toUpperCase()}</Text> : null}
+    </View>
+  );
+}
+
+// Labelled text box for the login and register forms (navy input, cyan outline).
+export function TextField({ label, inputRef, style, ...inputProps }) {
+  return (
+    <View style={styles.field}>
+      <Text style={text.label}>{label}</Text>
+      <TextInput
+        ref={inputRef}
+        style={[styles.input, style]}
+        placeholderTextColor={colors.muted}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...inputProps}
+      />
     </View>
   );
 }
@@ -176,6 +193,19 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   panelHighlight: { borderColor: colors.accent, backgroundColor: colors.surfaceDeep },
+  field: { marginBottom: 12 },
+  input: {
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceDeep,
+    color: colors.text,
+    fontFamily: font.family,
+    fontSize: 15,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: 6,
+    borderRadius: 4,
+  },
   stat: { alignItems: 'center', paddingHorizontal: 6 },
   statValue: { fontFamily: font.family, fontSize: 22, fontWeight: 'bold', marginTop: 2 },
   nav: {

@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import * as api from '../api';
 import { BottomNav, Panel, PixelButton, Screen, ScreenHeader, StatBox } from '../components';
-import { colors, font, text } from '../theme';
+import { colors, font } from '../theme';
 
 // Profile ("Accounts" frame in Figma): the player card, their best numbers
 // and their own Top 10 runs, plus LOG OUT.
-// Without a logged-in player it shows a short sign-in form, so the profile
-// works before the full login/register screens land (card 8B-1).
-export default function ProfileScreen({ player, onLogin, onLogout, onNavigate }) {
+// Without a logged-in player it shows LOG IN and SIGN UP buttons that open
+// the login and register screens (card 8B-1).
+export default function ProfileScreen({ player, onLogout, onNavigate }) {
   const footer = <BottomNav current="profile" onNavigate={onNavigate} />;
   if (!player) {
     return (
       <Screen scroll footer={footer}>
         <ScreenHeader title="MY ACCOUNT" subtitle="Log in to see your Top 10" />
-        <SignInPanel onLogin={onLogin} />
+        <Panel>
+          <Text style={styles.empty}>Log in or sign up to keep your own Top 10.</Text>
+        </Panel>
+        <View style={{ alignItems: 'center', marginTop: 12 }}>
+          <PixelButton label="LOG IN" onPress={() => onNavigate('login')} />
+          <PixelButton label="SIGN UP" variant="secondary" onPress={() => onNavigate('register')} />
+        </View>
       </Screen>
     );
   }
@@ -79,60 +85,6 @@ function PlayerTop10({ player }) {
   );
 }
 
-function SignInPanel({ onLogin }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  async function submit(action) {
-    if (busy) return;
-    if (!username.trim() || !password) {
-      setError('Enter a username and password.');
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const data = await (action === 'register' ? api.register : api.login)(username.trim(), password);
-      onLogin(data.user, data.token);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Panel>
-      <Text style={text.label}>USERNAME</Text>
-      <TextInput
-        style={styles.input}
-        value={username}
-        onChangeText={setUsername}
-        autoCapitalize="none"
-        autoCorrect={false}
-        placeholder="playerone"
-        placeholderTextColor={colors.muted}
-      />
-      <Text style={[text.label, { marginTop: 12 }]}>PASSWORD</Text>
-      <TextInput
-        style={styles.input}
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        placeholder="8+ characters"
-        placeholderTextColor={colors.muted}
-      />
-      {error && <Text style={styles.error}>{error}</Text>}
-      <View style={{ alignItems: 'center', marginTop: 12 }}>
-        <PixelButton label="LOGIN" onPress={() => submit('login')} disabled={busy} />
-        <PixelButton label="SIGN UP" variant="secondary" onPress={() => submit('register')} disabled={busy} />
-      </View>
-    </Panel>
-  );
-}
-
 function formatDate(iso) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -166,15 +118,4 @@ const styles = StyleSheet.create({
   score: { width: 48, textAlign: 'right', fontWeight: 'bold' },
   empty: { color: colors.muted, fontFamily: font.family },
   error: { color: colors.bad, fontFamily: font.family, marginTop: 10 },
-  input: {
-    borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceDeep,
-    color: colors.text,
-    fontFamily: font.family,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginTop: 6,
-    borderRadius: 4,
-  },
 });

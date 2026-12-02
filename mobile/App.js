@@ -7,6 +7,8 @@ import GameOverScreen from './src/screens/GameOverScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import HowToPlayScreen from './src/screens/HowToPlayScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import RegisterScreen from './src/screens/RegisterScreen';
 import { colors } from './src/theme';
 import MusicToggle from './src/components/MusicToggle';
 import GameTransitionScreen from './src/components/GameTransitionScreen';
@@ -37,6 +39,7 @@ export default function App() {
 
   function login(user) {
     setPlayer(user);
+    setScreen('home');
   }
 
   function logout() {
@@ -48,6 +51,14 @@ export default function App() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'home') return false;
+      if (screen === 'register') {
+        setScreen('login');
+        return true;
+      }
+      if (screen === 'login') {
+        setScreen('profile');
+        return true;
+      }
       setScreen('home');
       return true;
     });
@@ -55,7 +66,11 @@ export default function App() {
   }, [screen]);
 
   let content;
-  if (screen === 'game') {
+  if (screen === 'login') {
+    content = <LoginScreen onLogin={login} onRegister={() => setScreen('register')} onBack={() => setScreen('profile')} />;
+  } else if (screen === 'register') {
+    content = <RegisterScreen onRegistered={login} onBack={() => setScreen('login')} />;
+  } else if (screen === 'game') {
     content = (
       <GameScreen
         key={gameKey}
@@ -80,7 +95,7 @@ export default function App() {
   } else if (screen === 'leaderboard') {
     content = <LeaderboardScreen player={player} onPlay={play} onNavigate={navigate} />;
   } else if (screen === 'profile') {
-    content = <ProfileScreen player={player} onLogin={login} onLogout={logout} onNavigate={navigate} />;
+    content = <ProfileScreen player={player} onLogout={logout} onNavigate={navigate} />;
   } else if (screen === 'howToPlay') {
     content = <HowToPlayScreen onPlay={play} onNavigate={navigate} />;
   } else {
