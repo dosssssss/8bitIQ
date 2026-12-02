@@ -77,6 +77,14 @@ export default function GameScreen({ playerId, onGameOver, onQuit }) {
     }
   }
 
+  // After an error the run can't go on, so there is nothing to "keep playing".
+  // Discard the run on the server if it is still there (ignore any error,
+  // the server forgets it on its own) and go home.
+  function leaveAfterError() {
+    if (session) api.cancelGame(session.sessionId).catch(() => {});
+    onQuit();
+  }
+
   function requestExit() {
     playSfx('danger');
     if (!session) {
@@ -142,7 +150,7 @@ export default function GameScreen({ playerId, onGameOver, onQuit }) {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>{error}</Text>
-        <PixelButton label="BACK" onPress={requestExit} sound={null} />
+        <PixelButton label="HOME" onPress={leaveAfterError} sound={null} />
       </View>
     );
   }

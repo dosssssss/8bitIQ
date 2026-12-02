@@ -38,12 +38,16 @@ function PlayerTop10({ player }) {
   const [runs, setRuns] = useState(null);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
+  function load() {
+    setError(null);
+    setRuns(null);
     api
       .getLeaderboard({ limit: 10, playerId: player.id })
       .then((data) => setRuns(data.leaderboard))
       .catch((e) => setError(e.message));
-  }, [player.id]);
+  }
+
+  useEffect(load, [player.id]);
 
   const best = runs && runs.length > 0 ? runs[0] : null;
   const bestStreak = runs ? Math.max(0, ...runs.map((r) => r.bestStreak || 0)) : 0;
@@ -68,7 +72,12 @@ function PlayerTop10({ player }) {
 
       <Panel highlight>
         <Text style={styles.listTitle}>MY TOP 10</Text>
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && (
+          <View style={{ alignItems: 'center' }}>
+            <Text style={styles.error}>{error}</Text>
+            <PixelButton label="TRY AGAIN" variant="secondary" onPress={load} />
+          </View>
+        )}
         {!runs && !error && <ActivityIndicator color={colors.accent} />}
         {runs && runs.length === 0 && <Text style={styles.empty}>No runs yet. Press PLAY to set your first score!</Text>}
         {runs &&

@@ -10,12 +10,16 @@ export default function LeaderboardScreen({ player, onPlay, onNavigate }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
+  function load() {
+    setError(null);
+    setRows(null);
     api
       .getLeaderboard({ limit: 10 })
       .then((data) => setRows(data.leaderboard))
       .catch((e) => setError(e.message));
-  }, []);
+  }
+
+  useEffect(load, []);
 
   const isMine = (row) => Boolean(player && row.playerId === player.id);
 
@@ -23,7 +27,12 @@ export default function LeaderboardScreen({ player, onPlay, onNavigate }) {
     <Screen scroll footer={<BottomNav current="leaderboard" onNavigate={onNavigate} />}>
       <ScreenHeader title="Leaderboards" subtitle="Top global players in BitIQ" />
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && (
+        <View style={{ alignItems: 'center' }}>
+          <Text style={styles.error}>{error}</Text>
+          <PixelButton label="TRY AGAIN" variant="secondary" onPress={load} />
+        </View>
+      )}
       {!rows && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />}
       {rows && rows.length === 0 && (
         <Panel>
