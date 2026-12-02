@@ -13,12 +13,13 @@ export default function HomeScreen({ player, onPlay, onNavigate }) {
         <Text style={styles.logo}>Q</Text>
       </View>
       <Text style={styles.subtitle}>Solve as many mini-games as you can before time runs out.</Text>
-      {player ? <Text style={styles.welcome}>Welcome back, {player.username}!</Text> : null}
+      <Text style={styles.welcome}>{player ? `Welcome back, ${player.username}!` : 'Playing as a guest'}</Text>
 
       <PixelButton label="PLAY" onPress={onPlay} sound={null} />
       <PixelButton label="LEADERBOARDS" variant="secondary" onPress={() => onNavigate('leaderboard')} />
       <PixelButton label="MY ACCOUNT" variant="secondary" onPress={() => onNavigate('profile')} />
       <PixelButton label="HOW TO PLAY" variant="secondary" onPress={() => onNavigate('howToPlay')} />
+      <PixelButton label="SETTINGS" variant="secondary" onPress={() => onNavigate('settings')} />
 
       <Text style={styles.invader}>👾</Text>
     </Screen>
@@ -47,5 +48,5 @@ const styles = StyleSheet.create({
     maxWidth: 280,
   },
   welcome: { color: colors.accent, fontFamily: font.family, fontWeight: 'bold', marginBottom: 12 },
-  invader: { fontSize: 36, marginTop: 32 },
+  invader: { fontSize: 36, marginTop: 24 },
 });

@@ -9,22 +9,29 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import HowToPlayScreen from './src/screens/HowToPlayScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
 import { colors } from './src/theme';
 import MusicToggle from './src/components/MusicToggle';
 import GameTransitionScreen from './src/components/GameTransitionScreen';
 import { SoundEffectsProvider } from './src/audio/SoundEffectsProvider';
 
-// Simple screen switcher:
-// home -> game -> game over -> leaderboard, plus profile and how to play.
-// The bottom bar on home, leaderboard, profile and how to play calls navigate().
+// Simple screen switcher. Every screen can be reached from here and has a way back:
+//   login <-> register, login -> home (after login or "play as guest")
+//   home -> game -> game over -> leaderboard
+//   home / bottom bar -> leaderboard, profile, settings, how to play
+// Logged-out players (no account and not a guest) always land on login.
 export default function App() {
-  const [screen, setScreen] = useState('home');
+  const [screen, setScreen] = useState('login');
   const [lastResult, setLastResult] = useState(null);
   const [gameKey, setGameKey] = useState(0); // new key = fresh game
-  // { id, username } after login. The login/register screens (card 8B-1)
-  // and the profile screen both set it with login().
+  // { id, username } after login or register. null for logged-out players and guests.
   const [player, setPlayer] = useState(null);
+  const [guest, setGuest] = useState(false); // chose "play as guest" on the login screen
   const [transitioning, setTransitioning] = useState(false);
+
+  const signedIn = Boolean(player) || guest;
+  // Until the player logs in or picks guest, only login and register can show.
+  const current = signedIn || screen === 'login' || screen === 'register' ? screen : 'login';
 
   function play() {
     setGameKey((k) => k + 1);
@@ -37,40 +44,59 @@ export default function App() {
     else setScreen(next);
   }
 
+  // Called by the login and register screens with the server reply { user, token }.
   function login(user) {
     setPlayer(user);
+    setGuest(false);
+    setScreen('home');
+  }
+
+  function playAsGuest() {
+    setGuest(true);
     setScreen('home');
   }
 
   function logout() {
     setPlayer(null);
-    setScreen('home');
+    setGuest(false);
+    setLastResult(null);
+    setScreen('login');
   }
 
-  // Android back button: every screen goes back to home, home closes the app.
+  // Android back button: register goes back to login, every other screen goes
+  // back to home, and login/home close the app (login goes home for guests who
+  // opened it from Account).
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (screen === 'home') return false;
-      if (screen === 'register') {
+      if (current === 'register') {
         setScreen('login');
         return true;
       }
-      if (screen === 'login') {
-        setScreen('profile');
+      if (current === 'login') {
+        if (!signedIn) return false;
+        setScreen('home');
         return true;
       }
+      if (current === 'home') return false;
       setScreen('home');
       return true;
     });
     return () => sub.remove();
-  }, [screen]);
+  }, [current, signedIn]);
 
   let content;
-  if (screen === 'login') {
-    content = <LoginScreen onLogin={login} onRegister={() => setScreen('register')} onBack={() => setScreen('profile')} />;
-  } else if (screen === 'register') {
+  if (current === 'login') {
+    content = (
+      <LoginScreen
+        onLogin={login}
+        onRegister={() => setScreen('register')}
+        onGuest={playAsGuest}
+        onBack={signedIn ? () => setScreen('home') : undefined}
+      />
+    );
+  } else if (current === 'register') {
     content = <RegisterScreen onRegistered={login} onBack={() => setScreen('login')} />;
-  } else if (screen === 'game') {
+  } else if (current === 'game') {
     content = (
       <GameScreen
         key={gameKey}
@@ -82,7 +108,7 @@ export default function App() {
         onQuit={() => setScreen('home')}
       />
     );
-  } else if (screen === 'gameOver' && lastResult) {
+  } else if (current === 'gameOver' && lastResult) {
     content = (
       <GameOverScreen
         result={lastResult}
@@ -92,11 +118,13 @@ export default function App() {
         onHome={() => setScreen('home')}
       />
     );
-  } else if (screen === 'leaderboard') {
+  } else if (current === 'leaderboard') {
     content = <LeaderboardScreen player={player} onPlay={play} onNavigate={navigate} />;
-  } else if (screen === 'profile') {
+  } else if (current === 'profile') {
     content = <ProfileScreen player={player} onLogout={logout} onNavigate={navigate} />;
-  } else if (screen === 'howToPlay') {
+  } else if (current === 'settings') {
+    content = <SettingsScreen player={player} onLogout={logout} onNavigate={navigate} />;
+  } else if (current === 'howToPlay') {
     content = <HowToPlayScreen onPlay={play} onNavigate={navigate} />;
   } else {
     content = <HomeScreen player={player} onPlay={play} onNavigate={navigate} />;
@@ -106,7 +134,7 @@ export default function App() {
     <SoundEffectsProvider>
       <View style={styles.app}>
         {content}
-        <MusicToggle screen={screen} transitioning={transitioning} />
+        <MusicToggle screen={current} transitioning={transitioning} />
         {transitioning ? (
           <GameTransitionScreen
             onComplete={() => {

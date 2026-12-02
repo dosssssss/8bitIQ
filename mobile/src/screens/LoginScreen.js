@@ -8,8 +8,10 @@ import { colors, font } from '../theme';
 // Calls POST /api/login through api.login, then hands { user, token } to App.
 //   onLogin(user, token)  login worked
 //   onRegister()          go to the sign-up screen
-//   onBack()              back to the Account screen
-export default function LoginScreen({ onLogin, onRegister, onBack }) {
+//   onGuest()             play without an account (leaderboard runs show as "Guest")
+//   onBack()              only passed when the player is already in the app
+//                         (for example guest -> Account -> Log in)
+export default function LoginScreen({ onLogin, onRegister, onGuest, onBack }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -71,7 +73,8 @@ export default function LoginScreen({ onLogin, onRegister, onBack }) {
 
       <PixelButton label={busy ? 'LOGGING IN...' : 'LOGIN'} onPress={submit} disabled={busy} />
       <PixelButton label="SIGN UP" variant="secondary" onPress={onRegister} disabled={busy} />
-      <PixelButton label="← BACK" variant="secondary" small onPress={onBack} disabled={busy} />
+      <PixelButton label="PLAY AS GUEST" variant="secondary" onPress={onGuest} disabled={busy} />
+      {onBack ? <PixelButton label="← BACK" variant="secondary" small onPress={onBack} disabled={busy} /> : null}
     </Screen>
   );
 }
