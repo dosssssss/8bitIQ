@@ -133,21 +133,24 @@ export default function App() {
   return (
     <SoundEffectsProvider>
       <View style={styles.app}>
-        {content}
-        <MusicToggle screen={current} transitioning={transitioning} />
-        {transitioning ? (
-          <GameTransitionScreen
-            onComplete={() => {
-              setTransitioning(false);
-            }}
-          />
-        ) : null}
-        <StatusBar style="light" />
+        <View style={styles.frame}>
+          {content}
+          <MusicToggle screen={current} transitioning={transitioning} />
+          {transitioning ? (
+            <GameTransitionScreen
+              onComplete={() => {
+                setTransitioning(false);
+              }}
+            />
+          ) : null}
+          <StatusBar style="light" />
+        </View>
       </View>
     </SoundEffectsProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  app: { flex: 1, backgroundColor: colors.background },
+  app: { flex: 1, backgroundColor: colors.background, alignItems: 'center' },
+  frame: { flex: 1, width: '100%', maxWidth: 460 },
 });

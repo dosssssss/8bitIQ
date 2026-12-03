@@ -165,8 +165,8 @@ test('results are ranked and show usernames (null for guests)', async () => {
   await save(fay.id, 700, 5, '2026-11-04T11:00:00.000Z');
 
   const top = await resultService.getTopResults({ limit: 10 });
-  assert.deepStrictEqual(top.map((r) => r.username), ['Fay', null, 'Eli', 'Fay']);
-  assert.deepStrictEqual(top.map((r) => r.score), [700, 500, 500, 900]);
+  assert.deepStrictEqual(top.map((r) => r.username), ['Fay', null, 'Eli']);
+  assert.deepStrictEqual(top.map((r) => r.score), [700, 500, 500]);
   assert.strictEqual(typeof top[0].date, 'string');
   assert.ok(!Number.isNaN(Date.parse(top[0].date)));
 

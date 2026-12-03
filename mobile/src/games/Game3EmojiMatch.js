@@ -20,6 +20,9 @@ function shuffle(array) {
   return arr;
 }
 
+const ROWS = 4;
+const COLS = 4;
+
 export default function Game3EmojiMatch({ onAnswer, disabled = false }) {
   const playSfx = useSoundEffects();
   const [deck, setDeck] = useState([]);
@@ -29,6 +32,7 @@ export default function Game3EmojiMatch({ onAnswer, disabled = false }) {
   const [lockBoard, setLockBoard] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [preview, setPreview] = useState(PREVIEW_SECONDS); // seconds left, 0 = playing
+  const [area, setArea] = useState({ width: 340, height: 420 });
   const finish = useFinish('emojiMatch', onAnswer, setFeedback, { success: 'match', failure: 'miss' });
 
   useEffect(() => {
@@ -82,42 +86,64 @@ export default function Game3EmojiMatch({ onAnswer, disabled = false }) {
     }
   }
 
+  const usableWidth = Math.max(180, area.width - 40);
+  const usableHeight = Math.max(180, area.height - 140);
+  const gridLimit = Math.min(usableWidth, usableHeight, 320);
+  const gap = Math.max(4, Math.floor(gridLimit * 0.025));
+  const tileSize = Math.max(36, Math.floor((gridLimit - gap * (COLS - 1)) / COLS));
+  const gridWidth = tileSize * COLS + gap * (COLS - 1);
+  const boardWidth = gridWidth + 24;
+  const tileFontSize = Math.max(16, Math.round(tileSize * 0.42));
+
   return (
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (width > 0 && height > 0) setArea({ width, height });
+      }}
+    >
       <View style={styles.titleBadge}>
         <Text style={styles.titleText}>EMOJI MATCH</Text>
       </View>
 
-      <View style={styles.boardCard}>
+      <View style={[styles.boardCard, { width: boardWidth }]}>
         <View style={styles.pairsRow}>
           <Text style={styles.pairsText}>FIND 1 PAIR</Text>
         </View>
 
-        <View style={styles.grid}>
-          {deck.map((card, index) => {
-            const isFlipped = flipped.includes(index);
-            const isMatched = matched.includes(index);
-            const isMismatched = mismatched.includes(index);
+        <View style={[styles.grid, { width: gridWidth }]}>
+          {Array.from({ length: ROWS }, (_, row) => (
+            <View key={row} style={[styles.gridRow, row < ROWS - 1 && { marginBottom: gap }]}>
+              {deck.slice(row * COLS, (row + 1) * COLS).map((card, col) => {
+                const index = row * COLS + col;
+                const isFlipped = flipped.includes(index);
+                const isMatched = matched.includes(index);
+                const isMismatched = mismatched.includes(index);
 
-            return (
-              <Pressable
-                key={card.id}
-                onPress={() => handleCardPress(index)}
-                style={[
-                  styles.tile,
-                  isMatched && styles.tileMatched,
-                  isMismatched && styles.tileMismatched,
-                  isFlipped && styles.tileFlipped,
-                ]}
-              >
-                {preview > 0 || isFlipped || isMatched ? (
-                  <Text style={styles.emojiText}>{card.emoji}</Text>
-                ) : (
-                  <Text style={styles.questionText}>?</Text>
-                )}
-              </Pressable>
-            );
-          })}
+                return (
+                  <Pressable
+                    key={card.id}
+                    onPress={() => handleCardPress(index)}
+                    style={[
+                      styles.tile,
+                      { width: tileSize, height: tileSize },
+                      col < COLS - 1 && { marginRight: gap },
+                      isMatched && styles.tileMatched,
+                      isMismatched && styles.tileMismatched,
+                      isFlipped && styles.tileFlipped,
+                    ]}
+                  >
+                    {preview > 0 || isFlipped || isMatched ? (
+                      <Text style={{ fontSize: tileFontSize }}>{card.emoji}</Text>
+                    ) : (
+                      <Text style={[styles.questionText, { fontSize: tileFontSize }]}>?</Text>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
         </View>
       </View>
 
@@ -137,9 +163,10 @@ export default function Game3EmojiMatch({ onAnswer, disabled = false }) {
 const styles = StyleSheet.create({
   feedback: { fontSize: 18, fontWeight: 'bold', letterSpacing: 2 },
   container: {
+    flex: 1,
     width: '100%',
     alignItems: 'center',
-    marginVertical: 8,
+    justifyContent: 'center',
   },
   titleBadge: {
     backgroundColor: '#020a1c',
@@ -148,7 +175,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 20,
-    marginBottom: 12,
+    marginBottom: 10,
   },
   titleText: {
     color: '#ffffff',
@@ -158,7 +185,6 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   boardCard: {
-    width: '94%',
     backgroundColor: '#030b20',
     borderWidth: 2.5,
     borderColor: '#00f0ff',
@@ -176,21 +202,18 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   grid: {
-    width: '100%',
+    alignItems: 'center',
+  },
+  gridRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
   },
   tile: {
-    width: '23%',
-    aspectRatio: 1,
     backgroundColor: '#03102c',
     borderWidth: 2,
     borderColor: '#00f0ff',
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 4,
   },
   tileFlipped: {
     backgroundColor: '#020a1c',
@@ -207,10 +230,6 @@ const styles = StyleSheet.create({
     color: '#00f0ff',
     fontFamily: 'monospace',
     fontWeight: 'bold',
-    fontSize: 20,
-  },
-  emojiText: {
-    fontSize: 22,
   },
   subtext: {
     color: '#ffffff',

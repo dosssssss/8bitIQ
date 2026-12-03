@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { colors, font } from '../theme';
 import { useSoundEffects } from '../audio/SoundEffectsProvider';
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   button: {
     position: 'absolute',
     zIndex: 10,
-    top: 52,
+    top: Platform.OS === 'web' ? 16 : 52,
     right: 16,
     width: 56,
     height: 56,

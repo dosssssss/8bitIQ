@@ -49,8 +49,23 @@ test('ranks by games completed, then score, then earliest date', async () => {
   });
 });
 
+test('global leaderboard shows only the highest run per player', async () => {
+  await save('repeat', 150, 8, '2026-11-04T12:00:00.000Z');
+  await save('repeat', 600, 14, '2026-11-04T12:05:00.000Z');
+  await save('other', 400, 10, '2026-11-04T12:06:00.000Z');
+
+  await withServer(async (base) => {
+    const { body } = await getBoard(base);
+    const repeatRows = body.leaderboard.filter((r) => r.playerId === 'repeat');
+    assert.strictEqual(repeatRows.length, 1);
+    assert.strictEqual(repeatRows[0].score, 600);
+    assert.strictEqual(repeatRows[0].gamesCompleted, 14);
+    assert.ok(body.leaderboard.some((r) => r.playerId === 'other'));
+  });
+});
+
 test('shows the Top 10 by default and respects limit', async () => {
-  for (let i = 0; i < 12; i += 1) await save('bulk', i * 10, 1, `2026-11-03T00:00:${String(i).padStart(2, '0')}.000Z`);
+  for (let i = 0; i < 12; i += 1) await save(`bulk-${i}`, i * 10, 1, `2026-11-03T00:00:${String(i).padStart(2, '0')}.000Z`);
   await withServer(async (base) => {
     assert.strictEqual((await getBoard(base)).body.leaderboard.length, 10);
     assert.strictEqual((await getBoard(base, '?limit=3')).body.leaderboard.length, 3);

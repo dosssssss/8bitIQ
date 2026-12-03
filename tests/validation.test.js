@@ -113,3 +113,23 @@ test('unexpected server errors hide internal details', async () => {
     console.error = originalError;
   }
 });
+
+test('API routes include CORS headers and answer OPTIONS preflight', async () => {
+  await withServer(async (base) => {
+    const preflight = await fetch(`${base}/api/register`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'http://localhost:8081',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    });
+    assert.strictEqual(preflight.status, 204);
+    assert.strictEqual(preflight.headers.get('access-control-allow-origin'), '*');
+    assert.match(preflight.headers.get('access-control-allow-headers') || '', /Content-Type/i);
+
+    const health = await fetch(`${base}/api/health`);
+    assert.strictEqual(health.status, 200);
+    assert.strictEqual(health.headers.get('access-control-allow-origin'), '*');
+  });
+});

@@ -14,6 +14,17 @@ app.use(express.json());
 app.use(express.static(FRONTEND_DIR));
 app.use(express.static(PUBLIC_DIR));
 
+// Allow browser clients (e.g. Expo Web on another port) to call /api.
+app.use('/api', (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  next();
+});
+
 app.use('/api', apiRoutes);
 
 // Unknown API routes get a JSON error instead of an HTML page.
