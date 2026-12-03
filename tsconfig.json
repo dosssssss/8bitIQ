@@ -8,7 +8,8 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["backend/**/*.ts"]
+  "include": [
+    "backend/**/*.ts"
+  ],
+  "extends": "expo/tsconfig.base"
 }
-
-

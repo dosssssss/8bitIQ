@@ -15,7 +15,7 @@ export default function LeaderboardScreen({ player, onPlay, onNavigate }) {
     setRows(null);
     api
       .getLeaderboard({ limit: 10 })
-      .then((data) => setRows(data.leaderboard))
+      .then((data) => setRows(uniqueByPlayer(data.leaderboard)))
       .catch((e) => setError(e.message));
   }
 
@@ -92,6 +92,19 @@ function Podium({ rows, isMine }) {
       ))}
     </View>
   );
+}
+
+// Keep at most one entry per identified player (their highest-ranked match).
+function uniqueByPlayer(rows) {
+  const seen = new Set();
+  return rows
+    .filter((row) => {
+      if (!row.playerId) return true;
+      if (seen.has(row.playerId)) return false;
+      seen.add(row.playerId);
+      return true;
+    })
+    .map((row, index) => ({ ...row, rank: index + 1 }));
 }
 
 // Guest runs (played without logging in) have no username.

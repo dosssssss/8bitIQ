@@ -72,7 +72,19 @@ function compareResults(a, b) {
   );
 }
 
-// Best results overall, or for one player when playerId is given.
+// Keeps at most one entry per identified player (their highest-ranked run).
+// Guest runs (no playerId) have no shared identity, so each is kept.
+function bestPerPlayer(rows) {
+  const seen = new Set();
+  return rows.filter((row) => {
+    if (!row.playerId) return true;
+    if (seen.has(row.playerId)) return false;
+    seen.add(row.playerId);
+    return true;
+  });
+}
+
+// Best results overall (one per player), or all top runs for one player when playerId is given.
 async function getTopResults({ limit = 10, playerId = null } = {}) {
   if (usingSupabase()) {
     // Player ids are UUIDs. Anything else can't match a player, and would make
@@ -85,19 +97,23 @@ async function getTopResults({ limit = 10, playerId = null } = {}) {
       .order('games_completed', { ascending: false })
       .order('score', { ascending: false })
       .order('played_at', { ascending: true })
-      .order('id', { ascending: true })
-      .limit(limit);
-    if (playerId !== null) query = query.eq('player_id', playerId);
+      .order('id', { ascending: true });
+    if (playerId !== null) {
+      query = query.eq('player_id', playerId).limit(limit);
+    } else {
+      query = query.limit(1000);
+    }
 
     const { data, error } = await query;
     if (error) throw new Error(error.message);
-    return data.map(fromRow);
+    const rows = data.map(fromRow);
+    return (playerId === null ? bestPerPlayer(rows) : rows).slice(0, limit);
   }
 
-  return results
+  const sorted = results
     .filter((r) => playerId === null || r.playerId === playerId)
-    .sort(compareResults)
-    .slice(0, limit);
+    .sort(compareResults);
+  return (playerId === null ? bestPerPlayer(sorted) : sorted).slice(0, limit);
 }
 
 module.exports = { saveResult, listResults, getTopResults };
