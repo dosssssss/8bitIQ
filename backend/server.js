@@ -14,6 +14,18 @@ app.use(express.json());
 app.use(express.static(FRONTEND_DIR));
 app.use(express.static(PUBLIC_DIR));
 
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && /^http:\/\/(localhost|127\.0\.0\.1|\d{1,3}(?:\.\d{1,3}){3})(:\d+)?$/.test(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 app.use('/api', apiRoutes);
 
 // Unknown API routes get a JSON error instead of an HTML page.
