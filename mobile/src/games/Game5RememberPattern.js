@@ -12,17 +12,19 @@ const PADS = [
   { id: 'green', color: '#1EE89A', dim: '#0B4430' },
   { id: 'yellow', color: '#FFD25C', dim: '#4A3D18' },
 ];
-const SHOW_MS = 550;
+const SHOW_MS = { easy: 550, medium: 400, hard: 300 };
 const GAP_MS = 200;
 
-function makeSequence() {
-  const length = randomInt(3, 4);
+function makeSequence(difficulty = 'easy') {
+  const ranges = { easy: [3, 4], medium: [5, 6], hard: [7, 8] };
+  const [min, max] = ranges[difficulty] || ranges.easy;
+  const length = randomInt(min, max);
   return Array.from({ length }, () => PADS[randomInt(0, PADS.length - 1)].id);
 }
 
-export default function Game5RememberPattern({ onAnswer, disabled = false }) {
+export default function Game5RememberPattern({ onAnswer, disabled = false, difficulty = 'easy' }) {
   const playSfx = useSoundEffects();
-  const [sequence] = useState(makeSequence);
+  const [sequence] = useState(() => makeSequence(difficulty));
   const [lit, setLit] = useState(null); // pad currently lit
   const [watching, setWatching] = useState(true);
   const [step, setStep] = useState(0);
@@ -32,12 +34,13 @@ export default function Game5RememberPattern({ onAnswer, disabled = false }) {
   // Play the pattern once when the round starts.
   useEffect(() => {
     const timers = [];
+    const showMs = SHOW_MS[difficulty] ?? SHOW_MS.easy;
     sequence.forEach((pad, i) => {
-      const start = 600 + i * (SHOW_MS + GAP_MS);
+      const start = 600 + i * (showMs + GAP_MS);
       timers.push(setTimeout(() => setLit(pad), start));
-      timers.push(setTimeout(() => setLit(null), start + SHOW_MS));
+      timers.push(setTimeout(() => setLit(null), start + showMs));
     });
-    timers.push(setTimeout(() => setWatching(false), 600 + sequence.length * (SHOW_MS + GAP_MS)));
+    timers.push(setTimeout(() => setWatching(false), 600 + sequence.length * (showMs + GAP_MS)));
     return () => timers.forEach(clearTimeout);
   }, [sequence]);
 
@@ -50,8 +53,9 @@ export default function Game5RememberPattern({ onAnswer, disabled = false }) {
       finish(false);
       return;
     }
-    if (step + 1 === sequence.length) finish(true);
-    else setStep(step + 1);
+    const nextStep = step + 1;
+    setStep(nextStep);
+    if (nextStep === sequence.length) finish(true);
   }
 
   return (

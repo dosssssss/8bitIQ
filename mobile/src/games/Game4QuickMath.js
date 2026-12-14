@@ -5,22 +5,29 @@ import GameFrame, { gameStyles, randomInt, shuffle, useFinish } from './GameFram
 
 // Game 4: Quick Math. Easy for now: one addition or subtraction with
 // numbers up to 10, and the answer is never negative.
-function makeProblem() {
-  let a = randomInt(1, 10);
-  let b = randomInt(1, 10);
-  const plus = Math.random() < 0.5;
-  if (!plus && b > a) [a, b] = [b, a];
-  const answer = plus ? a + b : a - b;
+function makeProblem(difficulty = 'easy') {
+  const max = { easy: 10, medium: 30, hard: 50 }[difficulty] || 10;
+  const operations = difficulty === 'hard' ? ['+', '-', '*', '/'] : ['+', '-'];
+  const operation = operations[randomInt(0, operations.length - 1)];
+  let a = randomInt(1, max);
+  let b = randomInt(1, max);
+  if (operation === '-' && b > a) [a, b] = [b, a];
+  if (operation === '/') {
+    b = randomInt(1, 10);
+    a = b * randomInt(1, 10);
+  }
+  const answer = operation === '+' ? a + b : operation === '-' ? a - b : operation === '*' ? a * b : a / b;
   const wrong = new Set();
+  const spread = Math.max(3, Math.ceil(answer * 0.2));
   while (wrong.size < 3) {
-    const n = answer + randomInt(-3, 3);
+    const n = answer + randomInt(-spread, spread);
     if (n !== answer && n >= 0) wrong.add(n);
   }
-  return { expression: `${a} ${plus ? '+' : '-'} ${b} =`, answer, options: shuffle([answer, ...wrong]) };
+  return { expression: `${a} ${operation} ${b} =`, answer, options: shuffle([answer, ...wrong]) };
 }
 
-export default function Game4QuickMath({ onAnswer, disabled = false }) {
-  const [problem] = useState(makeProblem);
+export default function Game4QuickMath({ onAnswer, disabled = false, difficulty = 'easy' }) {
+  const [problem] = useState(() => makeProblem(difficulty));
   const [selected, setSelected] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const finish = useFinish('quickMath', onAnswer, setFeedback);
