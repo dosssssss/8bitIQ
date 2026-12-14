@@ -98,3 +98,40 @@ test('bad requests get a clear error', async () => {
     assert.strictEqual((await res.json()).success, false);
   });
 });
+
+test('medium difficulty awards 150 points starting at streak 8', () => {
+  const session = sessionService.createSession();
+  session.streak = 7;
+
+  sessionService.applyResult(session, true);
+  assert.strictEqual(session.score, 100);
+  assert.strictEqual(session.streak, 8);
+
+  sessionService.applyResult(session, true);
+  assert.strictEqual(session.score, 250);
+  assert.strictEqual(session.streak, 9);
+});
+
+test('hard difficulty awards 200 points starting at streak 15', () => {
+  const session = sessionService.createSession();
+  session.streak = 14;
+
+  sessionService.applyResult(session, true);
+  assert.strictEqual(session.score, 150);
+  assert.strictEqual(session.streak, 15);
+
+  sessionService.applyResult(session, true);
+  assert.strictEqual(session.score, 350);
+  assert.strictEqual(session.streak, 16);
+});
+
+test('wrong answers still deduct 50 points and reset any difficulty streak', () => {
+  const session = sessionService.createSession();
+  session.score = 500;
+  session.streak = 15;
+
+  sessionService.applyResult(session, false);
+
+  assert.strictEqual(session.score, 450);
+  assert.strictEqual(session.streak, 0);
+});

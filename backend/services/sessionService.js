@@ -72,8 +72,15 @@ function isOver(session, now = Date.now()) {
 // failure: -points, -time, streak resets. Score never goes below 0.
 function applyResult(session, success, now = Date.now()) {
   const rule = success ? RULES.success : RULES.failure;
+  const points = success
+    ? session.streak >= 15
+      ? 200
+      : session.streak >= 8
+        ? 150
+        : RULES.success.points
+    : RULES.failure.points;
 
-  session.score = Math.max(0, session.score + rule.points);
+  session.score = Math.max(0, session.score + points);
   session.endsAt += rule.seconds * 1000;
 
   if (success) {

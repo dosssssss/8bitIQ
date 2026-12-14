@@ -169,7 +169,7 @@ export default function GameScreen({ playerId, onGameOver, onQuit }) {
 
       {/* Mini-game area: a new random game every round */}
       <View style={styles.gameArea}>
-        <CurrentGame key={round} onAnswer={handleResult} disabled={busy} />
+        <CurrentGame key={round} onAnswer={handleResult} disabled={busy} difficulty={session.streak >= 15 ? 'hard' : session.streak >= 8 ? 'medium' : 'easy'} />
       </View>
 
       <Text style={styles.completed}>Games completed: {session.gamesCompleted}</Text>

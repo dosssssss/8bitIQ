@@ -9,8 +9,10 @@ const COLS = 5;
 const ROWS = 4;
 const CIRCLE_COLORS = [colors.accent, colors.border, colors.gold, colors.orange];
 
-function makeRound() {
-  const count = randomInt(3, 10);
+function makeRound(difficulty = 'easy') {
+  const ranges = { easy: [3, 10], medium: [8, 15], hard: [12, 20] };
+  const [min, max] = ranges[difficulty] || ranges.easy;
+  const count = randomInt(min, max);
   // Put each circle in its own cell of a 5x4 grid so none overlap.
   const cells = shuffle([...Array(COLS * ROWS).keys()]).slice(0, count);
   const circles = cells.map((cell) => ({
@@ -24,9 +26,9 @@ function makeRound() {
   return { count, circles, options: shuffle([count, ...wrong]) };
 }
 
-export default function Game1CountingCircles({ onAnswer, disabled = false }) {
+export default function Game1CountingCircles({ onAnswer, disabled = false, difficulty = 'easy' }) {
   const playSfx = useSoundEffects();
-  const [round] = useState(makeRound);
+  const [round] = useState(() => makeRound(difficulty));
   const [selected, setSelected] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const finish = useFinish('countingCircles', onAnswer, setFeedback);
