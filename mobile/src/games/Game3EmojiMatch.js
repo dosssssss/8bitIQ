@@ -7,7 +7,7 @@ import { useSoundEffects } from '../audio/SoundEffectsProvider';
 // wrong pair loses it, and either way the next mini-game starts.
 // At the start of a round every emoji is shown face up for this long, then
 // the tiles flip face down (same places) and the player matches from memory.
-const PREVIEW_SECONDS = 2;
+const PREVIEW_SECONDS = { easy: 2, medium: 1.5, hard: 1 };
 
 const EMOJIS = ['👓', '👑', '😭', '🖤', '💔', '🎸', '👻', '💚'];
 
@@ -23,7 +23,7 @@ function shuffle(array) {
 const ROWS = 4;
 const COLS = 4;
 
-export default function Game3EmojiMatch({ onAnswer, disabled = false }) {
+export default function Game3EmojiMatch({ onAnswer, disabled = false, difficulty = 'easy' }) {
   const playSfx = useSoundEffects();
   const [deck, setDeck] = useState([]);
   const [flipped, setFlipped] = useState([]);
@@ -31,7 +31,7 @@ export default function Game3EmojiMatch({ onAnswer, disabled = false }) {
   const [mismatched, setMismatched] = useState([]);
   const [lockBoard, setLockBoard] = useState(false);
   const [feedback, setFeedback] = useState(null);
-  const [preview, setPreview] = useState(PREVIEW_SECONDS); // seconds left, 0 = playing
+  const [preview, setPreview] = useState(PREVIEW_SECONDS[difficulty] ?? PREVIEW_SECONDS.easy); // seconds left, 0 = playing
   const [area, setArea] = useState({ width: 340, height: 420 });
   const finish = useFinish('emojiMatch', onAnswer, setFeedback, { success: 'match', failure: 'miss' });
 

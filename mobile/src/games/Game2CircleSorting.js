@@ -6,17 +6,19 @@ import { useSoundEffects } from '../audio/SoundEffectsProvider';
 
 // Game 2: Circle Sorting. Tap the numbered circles from smallest to biggest
 // (or biggest to smallest). One wrong tap ends the round.
-function makeRound() {
+function makeRound(difficulty = 'easy') {
+  const settings = { easy: [5, 50], medium: [6, 100], hard: [7, 200] };
+  const [amount, max] = settings[difficulty] || settings.easy;
   const numbers = new Set();
-  while (numbers.size < 5) numbers.add(randomInt(1, 50));
+  while (numbers.size < amount) numbers.add(randomInt(1, max));
   const ascending = Math.random() < 0.5;
   const order = [...numbers].sort((a, b) => (ascending ? a - b : b - a));
   return { circles: shuffle([...numbers]), order, ascending };
 }
 
-export default function Game2CircleSorting({ onAnswer, disabled = false }) {
+export default function Game2CircleSorting({ onAnswer, disabled = false, difficulty = 'easy' }) {
   const playSfx = useSoundEffects();
-  const [round] = useState(makeRound);
+  const [round] = useState(() => makeRound(difficulty));
   const [tapped, setTapped] = useState([]);
   const [wrongTap, setWrongTap] = useState(null);
   const [feedback, setFeedback] = useState(null);
@@ -84,12 +86,12 @@ const styles = StyleSheet.create({
   },
   slotFilled: { borderColor: colors.good },
   slotText: { color: colors.good, fontFamily: font.family, fontWeight: 'bold', fontSize: 16 },
-  circles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  circles: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' },
   circle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    margin: 8,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    margin: 5,
     borderWidth: 3,
     borderColor: colors.border,
     backgroundColor: colors.surface,
