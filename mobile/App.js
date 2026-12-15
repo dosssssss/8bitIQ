@@ -10,36 +10,28 @@ import HowToPlayScreen from './src/screens/HowToPlayScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-import WelcomeScreen from './src/screens/WelcomeScreen';
 import { colors } from './src/theme';
 import MusicToggle from './src/components/MusicToggle';
 import GameTransitionScreen from './src/components/GameTransitionScreen';
 import { SoundEffectsProvider } from './src/audio/SoundEffectsProvider';
 
 // Simple screen switcher. Every screen can be reached from here and has a way back:
-//   welcome -> login or register, or -> home ("play as guest")
-//   login <-> register, login / register -> home after logging in
+//   login <-> register, login -> home (after login or "play as guest")
 //   home -> game -> game over -> leaderboard
 //   home / bottom bar -> leaderboard, profile, settings, how to play
-// Logged-out players (no account and not a guest) always land on welcome,
-// which asks whether to log in or play as a guest.
-const AUTH_SCREENS = ['welcome', 'login', 'register'];
-
+// Logged-out players (no account and not a guest) always land on login.
 export default function App() {
-  const [screen, setScreen] = useState('welcome');
+  const [screen, setScreen] = useState('login');
   const [lastResult, setLastResult] = useState(null);
   const [gameKey, setGameKey] = useState(0); // new key = fresh game
   // { id, username } after login or register. null for logged-out players and guests.
   const [player, setPlayer] = useState(null);
-  const [guest, setGuest] = useState(false); // chose "play as guest" on the welcome screen
+  const [guest, setGuest] = useState(false); // chose "play as guest" on the login screen
   const [transitioning, setTransitioning] = useState(false);
 
   const signedIn = Boolean(player) || guest;
-  // Until the player logs in or picks guest, only welcome, login and register can show.
-  // Once in, welcome is skipped (there is nothing left to choose).
-  let current = screen;
-  if (!signedIn && !AUTH_SCREENS.includes(screen)) current = 'welcome';
-  if (signedIn && screen === 'welcome') current = 'home';
+  // Until the player logs in or picks guest, only login and register can show.
+  const current = signedIn || screen === 'login' || screen === 'register' ? screen : 'login';
 
   function play() {
     setGameKey((k) => k + 1);
@@ -68,19 +60,24 @@ export default function App() {
     setPlayer(null);
     setGuest(false);
     setLastResult(null);
-    setScreen('welcome');
+    setScreen('login');
   }
 
-  // Android back button: login and register go back to where the player came
-  // from (welcome before choosing, home for guests who opened them from
-  // Account), every other screen goes back to home, and welcome/home close the app.
+  // Android back button: register goes back to login, every other screen goes
+  // back to home, and login/home close the app (login goes home for guests who
+  // opened it from Account).
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (current === 'welcome' || current === 'home') return false;
-      if (current === 'login' || current === 'register') {
-        setScreen(signedIn ? 'home' : 'welcome');
+      if (current === 'register') {
+        setScreen('login');
         return true;
       }
+      if (current === 'login') {
+        if (!signedIn) return false;
+        setScreen('home');
+        return true;
+      }
+      if (current === 'home') return false;
       setScreen('home');
       return true;
     });
@@ -88,19 +85,17 @@ export default function App() {
   }, [current, signedIn]);
 
   let content;
-  const backFromAuth = () => setScreen(signedIn ? 'home' : 'welcome');
-  if (current === 'welcome') {
+  if (current === 'login') {
     content = (
-      <WelcomeScreen
-        onLogin={() => setScreen('login')}
+      <LoginScreen
+        onLogin={login}
         onRegister={() => setScreen('register')}
         onGuest={playAsGuest}
+        onBack={signedIn ? () => setScreen('home') : undefined}
       />
     );
-  } else if (current === 'login') {
-    content = <LoginScreen onLogin={login} onRegister={() => setScreen('register')} onBack={backFromAuth} />;
   } else if (current === 'register') {
-    content = <RegisterScreen onRegistered={login} onLogin={() => setScreen('login')} onBack={backFromAuth} />;
+    content = <RegisterScreen onRegistered={login} onBack={() => setScreen('login')} />;
   } else if (current === 'game') {
     content = (
       <GameScreen
